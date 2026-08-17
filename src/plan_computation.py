@@ -20,7 +20,11 @@ def compute_distance_between_images(
     Returns:
         The horizontal and vertical distance between images (in meters).
     """
-    raise NotImplementedError()
+    footprint_x, footprint_y = compute_image_footprint_on_surface(camera, dataset_spec.height)
+    distance_x = footprint_x * (1 - dataset_spec.overlap)
+    distance_y = footprint_y * (1 - dataset_spec.sidelap)
+    return (distance_x, distance_y)
+
 
 def compute_speed_during_photo_capture(
     camera: Camera, dataset_spec: DatasetSpec, allowed_movement_px: float = 1
@@ -49,6 +53,5 @@ def generate_photo_plan_on_grid(
 
     Returns:
         Scan plan as a list of waypoints.
-
     """
     raise NotImplementedError()

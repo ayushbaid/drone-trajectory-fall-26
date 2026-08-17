@@ -1,4 +1,4 @@
-import typing as T
+﻿import typing as T
 import math
 
 from src.data_model import Camera, DatasetSpec, Waypoint
@@ -39,7 +39,11 @@ def compute_speed_during_photo_capture(
     Returns:
         The speed at which the drone should move during photo capture.
     """
-    raise NotImplementedError()
+    gsd = compute_ground_sampling_distance(camera, dataset_spec.height)
+    max_allowed_movement_m = gsd * allowed_movement_px
+    exposure_time_s = dataset_spec.exposure_time_ms / 1000.0
+    speed = max_allowed_movement_m / exposure_time_s
+    return speed
 
 
 def generate_photo_plan_on_grid(

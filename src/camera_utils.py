@@ -1,6 +1,5 @@
 """Utility functions for the camera model.
 """
-
 from src.data_model import Camera
 
 
@@ -14,7 +13,11 @@ def project_world_point_to_image(camera: Camera, world_point: tuple[float, float
     Returns:
         (x, y) image coordinates on the film corresponding to world_point (in pixels).
     """
-    raise NotImplementedError()
+    X, Y, Z = world_point
+    x = camera.fx * X / Z
+    y = camera.fy * Y / Z
+    return (x, y)
+
 
 def backproject_image_point_to_world(camera: Camera, image_point: tuple[float, float], distance: float) -> tuple[float, float, float]:
     """Backproject an image point to a 3D world point.
@@ -27,7 +30,12 @@ def backproject_image_point_to_world(camera: Camera, image_point: tuple[float, f
     Returns:
         (X, Y, Z) world coordinates.
     """
-    raise NotImplementedError()
+    x, y = image_point
+    X = x * distance / camera.fx
+    Y = y * distance / camera.fy
+    Z = distance
+    return (X, Y, Z)
+
 
 def compute_image_footprint_on_surface(
     camera: Camera, distance_from_surface: float
@@ -41,7 +49,9 @@ def compute_image_footprint_on_surface(
     Returns:
         (footprint_x, footprint_y) in meters.
     """
-    raise NotImplementedError()
+    footprint_x = camera.num_pixels_x * distance_from_surface / camera.fx
+    footprint_y = camera.num_pixels_y * distance_from_surface / camera.fy
+    return (footprint_x, footprint_y)
 
 
 def compute_ground_sampling_distance(
@@ -56,5 +66,7 @@ def compute_ground_sampling_distance(
     Returns:
         The GSD in meters (smaller among x and y directions).
     """
-    raise NotImplementedError()
-    
+    footprint_x, footprint_y = compute_image_footprint_on_surface(camera, distance_from_surface)
+    gsd_x = footprint_x / camera.num_pixels_x
+    gsd_y = footprint_y / camera.num_pixels_y
+    return min(gsd_x, gsd_y)
